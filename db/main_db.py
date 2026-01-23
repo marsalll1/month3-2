@@ -3,7 +3,6 @@ from db import queries
 import sqlite3
 from datetime import datetime
 
-
 def init_db():
     conn = sqlite3.connect(path_db)
     cursor = conn.cursor()
@@ -15,28 +14,23 @@ def init_db():
 def add_task(task):
     conn = sqlite3.connect(path_db)
     cursor = conn.cursor()
-
-    task_date = datetime.now().strftime("%d.%m.%Y %H:%M")
-
-    cursor.execute(
-        queries.insert_task,
-        (task, task_date)
-    )
-
+    date_now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    cursor.execute(queries.insert_task, (task, date_now))
     conn.commit()
     task_id = cursor.lastrowid
     conn.close()
+    return task_id
 
-    return task_id, task_date
 
-
-def update_task(task_id, new_task):
+def update_task(task_id, new_task=None, completed=None):
     conn = sqlite3.connect(path_db)
     cursor = conn.cursor()
-    cursor.execute(
-        queries.update_task,
-        (new_task, task_id)
-    )
+
+    if new_task is not None:
+        cursor.execute(queries.update_task, (new_task, task_id))
+    if completed is not None:
+        cursor.execute('UPDATE tasks SET completed = ? WHERE id = ?', (completed, task_id))
+
     conn.commit()
     conn.close()
 
@@ -44,10 +38,22 @@ def update_task(task_id, new_task):
 def delete_task(task_id):
     conn = sqlite3.connect(path_db)
     cursor = conn.cursor()
-    cursor.execute(
-        queries.delete_task,
-        (task_id,)
-    )
+    cursor.execute(queries.delete_task, (task_id,))
     conn.commit()
     conn.close()
 
+
+def get_tasks(filter_type):
+    conn = sqlite3.connect(path_db)
+    cursor = conn.cursor()
+
+    if filter_type == 'all':
+        cursor.execute(queries.select_task)
+    elif filter_type == 'completed':
+        cursor.execute(queries.select_task_completed)
+    elif filter_type == 'uncompleted':
+        cursor.execute(queries.select_task_uncompleted)
+
+    tasks = cursor.fetchall()
+    conn.close()
+    return tasks

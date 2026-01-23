@@ -5,18 +5,21 @@ task_table = """
 CREATE TABLE IF NOT EXISTS tasks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     task TEXT NOT NULL,
-    date TEXT NOT NULL
+    date TEXT NOT NULL,
+    completed INTEGER DEFAULT 0
 )
 """
 
-# Create — создание
+# Create
 insert_task = "INSERT INTO tasks (task, date) VALUES (?, ?)"
 
-# Read — просмотр записей
-select_task = "SELECT id, task, date FROM tasks"
+# Read
+select_task = "SELECT id, task, date, completed FROM tasks"
+select_task_completed = "SELECT id, task, date, completed FROM tasks WHERE completed = 1"
+select_task_uncompleted = "SELECT id, task, date, completed FROM tasks WHERE completed = 0"
 
-# Update — обновление записи
+# Update
 update_task = "UPDATE tasks SET task = ? WHERE id = ?"
 
-# Delete — удаление записи
+# Delete
 delete_task = "DELETE FROM tasks WHERE id = ?"
